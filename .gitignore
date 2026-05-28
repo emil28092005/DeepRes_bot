@@ -1,0 +1,27 @@
+# Environment
+.env
+.env.local
+
+# Binaries
+bot
+worker
+*.exe
+
+# Logs
+*.log
+/tmp/deepres-*
+
+# Reports
+reports/
+
+# Go
+vendor/
+*.sum
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+reports/

@@ -1,0 +1,28 @@
+use_default_settings: true
+general:
+  instance_name: "DeepRes"
+  enable_metrics: false
+search:
+  safe_search: 0
+  autocomplete: ""
+  formats:
+    - html
+    - json
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  secret_key: "deepres-secret-change-in-production"
+  method: "POST"
+ui:
+  default_locale: ru
+  search_on_category_select: true
+  hotkeys: "default"
+engines:
+  - name: duckduckgo
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: wikidata
+    disabled: false
+  - name: stackoverflow
+    disabled: false
