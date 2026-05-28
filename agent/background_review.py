@@ -38,7 +38,8 @@ _MEMORY_REVIEW_PROMPT = (
     "preferences, or personal details worth remembering?\n"
     "2. Has the user expressed expectations about how you should behave, their work "
     "style, or ways they want you to operate?\n\n"
-    "If something stands out, save it using the memory tool. "
+    "If something stands out, save it using the memory tool or, if available, "
+    "the provider's custom tools (e.g., mome_store for MoME memory). "
     "If nothing is worth saving, just say 'Nothing to save.' and stop."
 )
 
@@ -452,6 +453,12 @@ def _run_review_in_thread(
                     quiet_mode=True,
                 )
             }
+            # Include tools from memory provider plugins (e.g., MoME: mome_store, mome_search)
+            memory_manager = getattr(agent, '_memory_manager', None)
+            if memory_manager:
+                for provider in getattr(memory_manager, '_providers', []):
+                    for schema in provider.get_tool_schemas():
+                        review_whitelist.add(schema["name"])
             set_thread_tool_whitelist(
                 review_whitelist,
                 deny_msg_fmt=(
@@ -466,6 +473,21 @@ def _run_review_in_thread(
                         + "\n\nYou can only call memory and skill "
                         "management tools. Other tools will be denied "
                         "at runtime — do not attempt them."
+                        + (
+                            "\n\nNote: A memory provider plugin is active. "
+                            "You may use its custom tools "
+                            "(e.g., mome_store, mome_search) alongside the "
+                            "standard memory tool."
+                            if any(
+                                s["name"] not in ("memory",)
+                                for p in getattr(
+                                    getattr(agent, "_memory_manager", None),
+                                    "_providers", [],
+                                )
+                                for s in p.get_tool_schemas()
+                            )
+                            else ""
+                        )
                     ),
                     conversation_history=messages_snapshot,
                 )
